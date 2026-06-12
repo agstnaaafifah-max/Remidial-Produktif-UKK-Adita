@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BukuPedia – Toko Buku Digital</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --navy: #0a1628;
+      --orange: #f6851f;
+      --light: #f8f9fc;
+      --card: #ffffff;
+      --text: #1a1f2e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #eef1f6;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+    }
+
+    /* NAVBAR */
+    .navbar {
+      background: var(--navy);
+      padding: 0.8rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+    .brand {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .brand span { color: var(--orange); }
+    .brand i { color: var(--orange); margin-right: 6px; }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50px;
+      padding: 0.4rem 1.2rem;
+      gap: 0.5rem;
+      border: 1px solid rgba(255,255,255,0.2);
+      flex: 1;
+      max-width: 400px;
+    }
+    .search-wrap i { color: var(--orange); }
+    .search-wrap input {
+      background: transparent;
+      border: none;
+      color: white;
+      outline: none;
+      width: 100%;
+      font-size: 0.9rem;
+    }
+    .search-wrap input::placeholder { color: #aab4c2; }
+
+    .cart-badge {
+      background: var(--orange);
+      color: #fff;
+      font-weight: 700;
+      padding: 0.5rem 1.2rem;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+      cursor: default;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #0a1628 0%, #1a2d50 100%);
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: white;
+    }
+    .hero h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 0.4rem; }
+    .hero h1 em { color: var(--orange); font-style: normal; }
+    .hero p { color: #bcc5d4; font-size: 1rem; }
+
+    /* TABS */
+    .tabs-container {
+      background: #fff;
+      border-bottom: 2px solid #e2e6ef;
+      position: sticky;
+      top: 72px;
+      z-index: 90;
+      overflow-x: auto;
+    }
+    .tabs {
+      display: flex;
+      gap: 0.3rem;
+      padding: 0 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .tab-btn {
+      padding: 0.8rem 1.2rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: #6b7280;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+    .tab-btn:hover { color: #0a1628; }
+    .tab-btn.active {
+      color: #0a1628;
+      border-bottom-color: var(--orange);
+      font-weight: 700;
+    }
+
+    /* GRID */
+    .main-grid {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #e2e6ef;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 1.3rem;
+    }
+
+    /* CARD */
+    .book-card {
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      transition: 0.25s;
+      border: 1px solid #eef1f6;
+    }
+    .book-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 14px 30px rgba(0,0,0,0.12);
+    }
+    .book-card.pelajaran { border-top: 4px solid #3b82f6; }
+    .book-card.novel     { border-top: 4px solid #8b5cf6; }
+    .book-card.komik     { border-top: 4px solid #ef4444; }
+    .book-card.self      { border-top: 4px solid #10b981; }
+    .book-card.anak      { border-top: 4px solid #f59e0b; }
+
+    .cover-area {
+      padding: 1.2rem 1rem 0.6rem;
+      display: flex;
+      justify-content: center;
+    }
+    .cover-icon {
+      width: 80px;
+      height: 100px;
+      border-radius: 4px 10px 10px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      box-shadow: 3px 3px 10px rgba(0,0,0,0.15);
+    }
+    .info-area {
+      padding: 0.5rem 1rem 0.3rem;
+      flex: 1;
+    }
+    .info-area h3 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .info-area .penulis { font-size: 0.72rem; color: #888; }
+    .info-area .penerbit { font-size: 0.68rem; color: #aaa; }
+    .footer-area {
+      padding: 0.6rem 1rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .harga { font-weight: 700; font-size: 0.9rem; }
+    .stok { font-size: 0.7rem; color: #999; }
+    .stok.habis { color: #ef4444; font-weight: 600; }
+
+    .btn-beli {
+      width: 100%;
+      padding: 0.45rem;
+      background: #0a1628;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-beli:hover { background: #1a2d50; }
+    .btn-beli:disabled { background: #d1d5db; color: #9ca3af; cursor: not-allowed; }
+
+    .empty {
+      text-align: center;
+      padding: 4rem;
+      color: #aaa;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0a1628;
+      color: #fff;
+      padding: 0.8rem 1.6rem;
+      border-radius: 40px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: 0.3s;
+      z-index: 200;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: #999;
+      font-size: 0.8rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="brand"><i class="fas fa-book-open"></i>Buku<span>Pedia</span></div>
+  <div class="search-wrap">
+    <i class="fas fa-search"></i>
+    <input type="text" id="searchInput" placeholder="Cari judul, penulis, penerbit..." oninput="handleSearch()">
+  </div>
+  <div class="cart-badge"><i class="fas fa-shopping-cart"></i> <span id="cartCount">0</span></div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Jelajahi Dunia <em>Pengetahuan</em></h1>
+  <p>Ribuan buku berkualitas dari penerbit terpercaya.</p>
+</div>
+
+<!-- TABS -->
+<div class="tabs-container">
+  <div class="tabs">
+    <button class="tab-btn active" data-genre="semua">🏠 Semua</button>
+    <button class="tab-btn" data-genre="pelajaran">📖 Pelajaran & UTBK</button>
+    <button class="tab-btn" data-genre="novel">✨ Novel & Fiksi</button>
+    <button class="tab-btn" data-genre="komik">💥 Komik & Manga</button>
+    <button class="tab-btn" data-genre="self">🚀 Self-Improvement</button>
+    <button class="tab-btn" data-genre="anak">🌈 Buku Anak</button>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<main id="mainContent" class="main-grid"></main>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<footer>© 2025 <strong>BukuPedia</strong> · Toko Buku Digital Indonesia</footer>
+
+<script>
+  // ========== DATA BUKU ==========
+  const bukuData = [
+    // PELAJARAN
+    { id: 1, judul: "Master Matematika SMA", penulis: "Prof. Hendra Kusuma", penerbit: "Erlangga", harga: 95000, stok: 15, genre: "pelajaran", cover: "📐", bg: "#e0f2fe" },
+    { id: 2, judul: "Bank Soal UTBK Saintek 2025", penulis: "Tim Intan Pariwara", penerbit: "Intan Pariwara", harga: 125000, stok: 8, genre: "pelajaran", cover: "🎯", bg: "#dbeafe" },
+    { id: 3, judul: "Fisika Dasar untuk Mahasiswa", penulis: "Dr. Rina Anggraini", penerbit: "Gramedia", harga: 88000, stok: 10, genre: "pelajaran", cover: "⚛️", bg: "#bfdbfe" },
+    { id: 4, judul: "Bahasa Inggris TOEFL Preparation", penulis: "John M. Smith", penerbit: "Cambridge", harga: 110000, stok: 6, genre: "pelajaran", cover: "📘", bg: "#93c5fd" },
+    // NOVEL
+    { id: 5, judul: "Laskar Pelangi", penulis: "Andrea Hirata", penerbit: "Bentang Pustaka", harga: 85000, stok: 20, genre: "novel", cover: "🌈", bg: "#ede9fe" },
+    { id: 6, judul: "Sang Pemimpi", penulis: "Andrea Hirata", penerbit: "Bentang Pustaka", harga: 79000, stok: 12, genre: "novel", cover: "🌟", bg: "#ddd6fe" },
+    { id: 7, judul: "Negeri 5 Menara", penulis: "Ahmad Fuadi", penerbit: "Gramedia", harga: 90000, stok: 9, genre: "novel", cover: "🕌", bg: "#c4b5fd" },
+    { id: 8, judul: "Pulang", penulis: "Tere Liye", penerbit: "Sabak Grip", harga: 95000, stok: 14, genre: "novel", cover: "🏡", bg: "#a78bfa" },
+    // KOMIK
+    { id: 9, judul: "One Piece Vol. 105", penulis: "Eiichiro Oda", penerbit: "Elex Media", harga: 32000, stok: 25, genre: "komik", cover: "⚓", bg: "#fee2e2" },
+    { id: 10, judul: "Demon Slayer Vol. 1", penulis: "Koyoharu Gotouge", penerbit: "Elex Media", harga: 35000, stok: 18, genre: "komik", cover: "👹", bg: "#fecaca" },
+    { id: 11, judul: "Jujutsu Kaisen Vol. 1", penulis: "Gege Akutami", penerbit: "Elex Media", harga: 33000, stok: 16, genre: "komik", cover: "🔮", bg: "#fca5a5" },
+    // SELF-IMPROVEMENT
+    { id: 12, judul: "7 Habits of Highly Effective People", penulis: "Stephen R. Covey", penerbit: "Gramedia", harga: 115000, stok: 22, genre: "self", cover: "📋", bg: "#d1fae5" },
+    { id: 13, judul: "Think and Grow Rich", penulis: "Napoleon Hill", penerbit: "GPU", harga: 95000, stok: 17, genre: "self", cover: "💎", bg: "#a7f3d0" },
+    { id: 14, judul: "The Subtle Art of Not Giving a F*ck", penulis: "Mark Manson", penerbit: "Gramedia", harga: 89000, stok: 30, genre: "self", cover: "🎭", bg: "#6ee7b7" },
+    // BUKU ANAK
+    { id: 15, judul: "Ensiklopedia Hewan untuk Anak", penulis: "Dr. Lisa Damayanti", penerbit: "Mizan", harga: 65000, stok: 28, genre: "anak", cover: "🦁", bg: "#fef3c7" },
+    { id: 16, judul: "Cerita Rakyat Nusantara", penulis: "Kak Rini", penerbit: "BIP", harga: 42000, stok: 35, genre: "anak", cover: "📚", bg: "#fde68a" },
+    { id: 17, judul: "Buku Aktivitas Cerdas", penulis: "Tim Kreatif", penerbit: "Erlangga", harga: 35000, stok: 40, genre: "anak", cover: "✏️", bg: "#fcd34d" },
+  ];
+
+  let cartCount = 0;
+  let activeGenre = "semua";
+  let searchQuery = "";
+
+  const GENRE_LABELS = {
+    pelajaran: "📖 Pelajaran & UTBK",
+    novel: "✨ Novel & Fiksi",
+    komik: "💥 Komik & Manga",
+    self: "🚀 Self-Improvement",
+    anak: "🌈 Buku Anak",
+  };
+
+  function filterBooks(books) {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return books;
+    return books.filter(b =>
+      b.judul.toLowerCase().includes(q) ||
+      b.penulis.toLowerCase().includes(q) ||
+      b.penerbit.toLowerCase().includes(q)
+    );
+  }
+
+  function renderBooks() {
+    const main = document.getElementById("mainContent");
+    main.innerHTML = "";
+
+    const genres = activeGenre === "semua" ? Object.keys(GENRE_LABELS) : [activeGenre];
+    let totalShown = 0;
+
+    genres.forEach(genre => {
+      const filtered = filterBooks(bukuData.filter(b => b.genre === genre));
+      if (filtered.length === 0) return;
+      totalShown += filtered.length;
+
+      const section = document.createElement("section");
+      section.innerHTML = `<h2 class="section-title">${GENRE_LABELS[genre]}</h2>`;
+
+      const grid = document.createElement("div");
+      grid.className = "books-grid";
+
+      filtered.forEach(buku => {
+        const habis = buku.stok <= 0;
+        const card = document.createElement("div");
+        card.className = `book-card ${buku.genre}`;
+        card.innerHTML = `
+          <div class="cover-area">
+            <div class="cover-icon" style="background:${buku.bg}">${buku.cover}</div>
+          </div>
+          <div class="info-area">
+            <h3>${buku.judul}</h3>
+            <p class="penulis">${buku.penulis}</p>
+            <p class="penerbit">${buku.penerbit}</p>
+          </div>
+          <div class="footer-area">
+            <div>
+              <span class="harga">Rp ${buku.harga.toLocaleString('id-ID')}</span>
+              <span class="stok ${habis ? 'habis' : ''}" id="stok-${buku.id}">${habis ? 'Stok Habis' : 'Stok: ' + buku.stok}</span>
+            </div>
+            <button class="btn-beli" id="btn-${buku.id}" onclick="addToCart(${buku.id})" ${habis ? 'disabled' : ''}>
+              🛒 ${habis ? 'Stok Habis' : 'Masukkan Keranjang'}
+            </button>
+          </div>`;
+        grid.appendChild(card);
+      });
+
+      section.appendChild(grid);
+      main.appendChild(section);
+    });
+
+    if (totalShown === 0) {
+      main.innerHTML = `<div class="empty"><i class="fas fa-search text-5xl mb-4" style="opacity:0.3;"></i><p>Buku tidak ditemukan. Coba kata kunci lain!</p></div>`;
+    }
+  }
+
+  function addToCart(id) {
+    const buku = bukuData.find(b => b.id === id);
+    if (!buku || buku.stok <= 0) return;
+    buku.stok--;
+    cartCount++;
+    document.getElementById("cartCount").textContent = cartCount;
+
+    const stokEl = document.getElementById(`stok-${id}`);
+    if (stokEl) {
+      if (buku.stok <= 0) { stokEl.textContent = "Stok Habis"; stokEl.classList.add("habis"); }
+      else { stokEl.textContent = "Stok: " + buku.stok; }
+    }
+    const btnEl = document.getElementById(`btn-${id}`);
+    if (btnEl && buku.stok <= 0) { btnEl.disabled = true; btnEl.textContent = "🛒 Stok Habis"; }
+
+    showToast(`"${buku.judul}" ditambahkan ke keranjang!`);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2500);
+  }
+
+  function filterGenre(genre, btn) {
+    activeGenre = genre;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderBooks();
+  }
+
+  function handleSearch() {
+    searchQuery = document.getElementById("searchInput").value;
+    renderBooks();
+  }
+
+  // Tab events
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", function () {
+      filterGenre(this.dataset.genre, this);
+    });
+  });
+
+  renderBooks();
+</script>
+</body>
+</html>
